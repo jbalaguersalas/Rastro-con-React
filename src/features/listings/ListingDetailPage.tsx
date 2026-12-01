@@ -1,17 +1,19 @@
 import { Link, useParams } from "react-router";
 import { useGetListingQuery } from "../../app/api";
 import { CATEGORY_LABELS, formatPrice } from "../../app/labels";
+import type { Listing } from "../../app/types";
 import { Loading } from "../../components/ui/Loading";
 import { OfferForm } from "../offers/OfferForm";
 import { OfferList } from "../offers/OfferList";
-import { useCurrentUser } from "../users/CurrentUserContext";
+import { LoginLink } from "../auth/LoginLink";
+import { useSession } from "../auth/useSession";
 import styles from "./ListingDetailPage.module.css";
 import { SellerPanel } from "./SellerPanel";
 import { StatusBadge } from "./StatusBadge";
 
 export function ListingDetailPage() {
   const { id = "" } = useParams();
-  const { user } = useCurrentUser();
+  const { user } = useSession();
   const { data: listing, isLoading, isError } = useGetListingQuery(id);
 
   if (isLoading) return <Loading />;
@@ -26,7 +28,7 @@ export function ListingDetailPage() {
     );
   }
 
-  const isSeller = listing.seller.id === user.id;
+  const isSeller = listing.seller.id === user?.id;
 
   return (
     <>
@@ -57,16 +59,33 @@ export function ListingDetailPage() {
           </dl>
         </article>
         <aside className={styles.side}>
-          {isSeller ? (
-            <SellerPanel listing={listing} />
-          ) : listing.status === "AVAILABLE" ? (
-            <OfferForm listingId={listing._id} />
-          ) : (
-            <p className="loading">Este anuncio ya no admite ofertas.</p>
-          )}
-          <OfferList listingId={listing._id} />
+          <ListingActions listing={listing} isSeller={isSeller} isLoggedIn={user !== null} />
+          {/* Las ofertas solo las ve el vendedor: la API no se las da a nadie más */}
+          {isSeller && <OfferList listingId={listing._id} />}
         </aside>
       </div>
     </>
   );
+}
+
+type ListingActionsProps = {
+  listing: Listing;
+  isSeller: boolean;
+  isLoggedIn: boolean;
+};
+
+// La columna de la derecha: qué puede hacer cada uno con el anuncio
+function ListingActions({ listing, isSeller, isLoggedIn }: ListingActionsProps) {
+  if (isSeller) return <SellerPanel listing={listing} />;
+  if (listing.status !== "AVAILABLE") {
+    return <p className="loading">Este anuncio ya no admite ofertas.</p>;
+  }
+  if (!isLoggedIn) {
+    return (
+      <p>
+        <LoginLink>Inicia sesión</LoginLink> para hacer una oferta.
+      </p>
+    );
+  }
+  return <OfferForm listingId={listing._id} />;
 }

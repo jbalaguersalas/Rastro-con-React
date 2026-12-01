@@ -2,14 +2,12 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useCreateOfferMutation } from "../../app/api";
 import { getErrorMessage } from "../../app/apiError";
-import { useCurrentUser } from "../users/CurrentUserContext";
 
 type OfferFormProps = {
   listingId: string;
 };
 
 export function OfferForm({ listingId }: OfferFormProps) {
-  const { user } = useCurrentUser(); // quién oferta: el del desplegable
   const [amount, setAmount] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [createOffer, { isLoading }] = useCreateOfferMutation();
@@ -22,8 +20,8 @@ export function OfferForm({ listingId }: OfferFormProps) {
     }
     setError(null);
     try {
-      // La API pone el estado, la fecha y el nombre del comprador
-      await createOffer({ listingId, buyerId: user.id, amount: Number(amount) }).unwrap();
+      // La API pone el estado y la fecha. El comprador sale del token
+      await createOffer({ listingId, amount: Number(amount) }).unwrap();
       setAmount("");
     } catch (e) {
       setError(getErrorMessage(e));

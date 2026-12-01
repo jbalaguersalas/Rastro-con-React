@@ -1,11 +1,52 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { Listing, ListingFilters, ListingSummary, NewListing, NewOffer, Offer } from "./types";
+import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from "@reduxjs/toolkit/query/react";
+import { loggedOut } from "../features/auth/authSlice";
+import type { RootState } from "./store";
+import type {
+  Credentials,
+  Listing,
+  ListingFilters,
+  ListingSummary,
+  NewListing,
+  NewOffer,
+  Offer,
+  Session,
+} from "./types";
+
+const baseQuery = fetchBaseQuery({
+  baseUrl: import.meta.env.VITE_API_URL,
+  // Si hay sesión, cada petición lleva el token en la cabecera Authorization
+  prepareHeaders: (headers, { getState }) => {
+    const token = (getState() as RootState).auth.token;
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    return headers;
+  },
+});
+
+// Igual que baseQuery, pero si la API responde 401 con sesión abierta
+// (el token ha caducado), cerramos la sesión para que el usuario vuelva a entrar
+const baseQueryWithLogout: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
+  args,
+  apiTools,
+  extraOptions,
+) => {
+  const result = await baseQuery(args, apiTools, extraOptions);
+  const hadSession = (apiTools.getState() as RootState).auth.token !== null;
+  if (result.error?.status === 401 && hadSession) {
+    apiTools.dispatch(loggedOut());
+  }
+  return result;
+};
 
 export const api = createApi({
   reducerPath: "api",
-  baseQuery: fetchBaseQuery({ baseUrl: import.meta.env.VITE_API_URL }),
+  baseQuery: baseQueryWithLogout,
   tagTypes: ["Listing", "Offer"],
   endpoints: (builder) => ({
+    // POST /auth/login. Devuelve el token y quién eres
+    login: builder.mutation<Session, Credentials>({
+      query: (body) => ({ url: "/auth/login", method: "POST", body }),
+    }),
     // GET /listings?category=Cars&city=Valencia&maxPrice=500
     getListings: builder.query<ListingSummary[], ListingFilters>({
       query: ({ category, city, maxPrice }) => ({
@@ -50,6 +91,7 @@ export const api = createApi({
 });
 
 export const {
+  useLoginMutation,
   useGetListingsQuery,
   useGetListingQuery,
   useGetOffersQuery,

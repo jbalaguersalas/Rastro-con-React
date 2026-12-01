@@ -6,11 +6,17 @@ import { z } from "zod";
 import { useCreateListingMutation } from "../../app/api";
 import { getErrorMessage } from "../../app/apiError";
 import { CATEGORY_LABELS, CITIES } from "../../app/labels";
-import { useCurrentUser } from "../users/CurrentUserContext";
+import { LoginLink } from "../auth/LoginLink";
+import { useSession } from "../auth/useSession";
 
+// Los mismos límites que pone la API
 const schema = z.object({
-  title: z.string().trim().min(1, "Escribe un título"),
-  description: z.string().trim().min(1, "Escribe una descripción"),
+  title: z.string().trim().min(1, "Escribe un título").max(100, "Como mucho 100 caracteres"),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Escribe una descripción")
+    .max(2000, "Como mucho 2000 caracteres"),
   price: z.number("Escribe un precio").min(0, "El precio no puede ser negativo"),
   category: z.string().min(1, "Elige una categoría"),
   city: z.string().trim().min(1, "Elige una ciudad"),
@@ -19,7 +25,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export function NewListingPage() {
-  const { user } = useCurrentUser();
+  const { user } = useSession();
   const [apiError, setApiError] = useState<string | null>(null);
   const [createListing, { isLoading }] = useCreateListingMutation();
   const navigate = useNavigate();
@@ -32,12 +38,23 @@ export function NewListingPage() {
   async function onSubmit(data: FormData) {
     setApiError(null);
     try {
-      // La API pone el estado, la fecha, las visitas y el nombre del vendedor
-      const created = await createListing({ ...data, sellerId: user.id, attributes: {} }).unwrap();
+      // La API pone el estado, la fecha y las visitas. El vendedor sale del token
+      const created = await createListing({ ...data, attributes: {} }).unwrap();
       navigate(`/listings/${created._id}`); // MongoDB le ha puesto el _id
     } catch (e) {
       setApiError(getErrorMessage(e));
     }
+  }
+
+  if (!user) {
+    return (
+      <>
+        <h1>Publicar un anuncio</h1>
+        <p>
+          <LoginLink>Inicia sesión</LoginLink> para publicar un anuncio.
+        </p>
+      </>
+    );
   }
 
   return (
