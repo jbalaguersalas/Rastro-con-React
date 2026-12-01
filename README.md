@@ -9,6 +9,12 @@ Web de compraventa de segunda mano hecha con React, TypeScript, Redux Toolkit (R
 
 La API es la de Express del repositorio `api-rastro`, con los datos en MongoDB Atlas. La primera petición puede tardar un minuto: Render duerme la API si nadie la usa.
 
+## Iniciar sesión
+
+Para publicar, ofertar o gestionar tus anuncios hay que entrar. Cuenta de prueba: `ana@rastro.es` con la contraseña `rastro1234`.
+
+La API devuelve un token JWT. La web lo guarda en Redux (y en `localStorage` para no perder la sesión al recargar) y lo manda en cada petición en la cabecera `Authorization`. Si el token caduca, la web cierra la sesión sola.
+
 ## Cómo arrancarla en local
 
 Con la API de Express (`api-rastro`) arrancada en `http://localhost:3000`:

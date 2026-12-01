@@ -44,3 +44,12 @@
   font-size: 14px;
   color: var(--muted);
 }
+
+/* "Salir": un botón discreto, como un enlace con borde */
+.logout {
+  padding: 6px 12px;
+  font-size: 14px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}

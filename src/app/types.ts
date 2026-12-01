@@ -22,15 +22,14 @@ export type Listing = ListingSummary & {
   attributes: Record<string, string | number>;
 };
 
-// Lo que espera POST /listings. El estado, la fecha, las visitas
-// y el nombre del vendedor los pone la API
+// Lo que espera POST /listings. El estado, la fecha y las visitas los pone la API,
+// y el vendedor es quien ha iniciado sesión (sale del token)
 export type NewListing = {
   title: string;
   description: string;
   price: number;
   category: string;
   city: string;
-  sellerId: string;
   attributes: Record<string, string | number>;
 };
 
@@ -43,11 +42,27 @@ export type Offer = {
   buyer: { id: string; name: string };
 };
 
-// Lo que espera POST /offers. El estado, la fecha y el nombre del comprador los pone la API
+// Lo que espera POST /offers. El estado y la fecha los pone la API,
+// y el comprador es quien ha iniciado sesión (sale del token)
 export type NewOffer = {
   listingId: string;
-  buyerId: string;
   amount: number;
+};
+
+// Login: lo que mandamos a POST /auth/login y lo que contesta
+export type Credentials = {
+  email: string;
+  password: string;
+};
+
+export type AuthUser = {
+  id: string;
+  name: string;
+};
+
+export type Session = {
+  token: string;
+  user: AuthUser;
 };
 
 // Los filtros del listado. Todos opcionales
