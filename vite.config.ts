@@ -16,6 +16,9 @@ export default defineConfig({
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/main.tsx", "src/vite-env.d.ts"],
       reporter: ["text-summary", "text"],
+      // Mínimo de cobertura: si baja de aquí, npm run test:cov (y la CI) fallan.
+      // Un poco por debajo de lo que hay ahora (~73 % de líneas, ~60 % de ramas)
+      thresholds: { lines: 70, statements: 70, functions: 60, branches: 55 },
     },
   },
 });
