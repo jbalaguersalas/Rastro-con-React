@@ -28,3 +28,6 @@ dist-ssr
 
 # Guía personal
 GUIA.md
+
+# Informe de cobertura de los tests
+coverage
