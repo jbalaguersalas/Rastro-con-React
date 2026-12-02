@@ -25,7 +25,7 @@ jobs:
       - name: Revisar el HTML con HTMLHint
         run: npx --yes htmlhint@1 "**/*.html" --ignore "node_modules/**,dist/**,build/**,coverage/**"
 
-  # Check 2: revisa el código TypeScript (tu script "lint")
+  # Check 2: revisa el código TypeScript (tu script "lint") y el formato con Prettier
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -40,6 +40,8 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Comprobar el formato con Prettier
+        run: npm run format:check
 
   # Check 3: comprueba que la web compila (tsc + vite build)
   build:
@@ -57,7 +59,7 @@ jobs:
       - name: Build
         run: npm run build
 
-  # Check 4: los tests (Vitest + Testing Library, con la API simulada)
+  # Check 4: los tests (Vitest + Testing Library, con la API simulada) y su cobertura
   test:
     runs-on: ubuntu-latest
     steps:
@@ -70,5 +72,5 @@ jobs:
           cache: npm
       - name: Instalar dependencias
         run: npm ci
-      - name: Tests
-        run: npm test
+      - name: Tests y cobertura
+        run: npm run test:cov

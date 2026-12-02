@@ -29,7 +29,11 @@ export function ListingFilters({ filters, onChange }: ListingFiltersProps) {
 
       <div className={styles.field}>
         <label htmlFor="city">Ciudad</label>
-        <select id="city" value={filters.city ?? ""} onChange={(e) => onChange("city", e.target.value)}>
+        <select
+          id="city"
+          value={filters.city ?? ""}
+          onChange={(e) => onChange("city", e.target.value)}
+        >
           <option value="">Todas</option>
           {CITIES.map((city) => (
             <option key={city} value={city}>

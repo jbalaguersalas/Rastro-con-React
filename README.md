@@ -29,16 +29,22 @@ Copia `.env.example` a `.env` antes de arrancar. `VITE_API_URL` es la dirección
 ### Tests
 
 ```bash
-npm test
+npm test          # los tests
+npm run test:cov  # los tests y cuánto código cubren
+npm run format    # formatea el código con Prettier
 ```
 
-9 tests con **Vitest** y **Testing Library** que pintan los componentes en un navegador simulado (jsdom), con la API simulada (`src/test/mockApi.ts`):
+15 tests con **Vitest** y **Testing Library** que pintan los componentes en un navegador simulado (jsdom), con la API simulada (`src/test/mockApi.ts`):
 
 - `authSlice`: entrar, salir y guardar la sesión en `localStorage`.
 - `LoginPage`: avisos del formulario, error de la API y volver a la página de la que venías.
 - `ListingDetailPage`: qué ve cada uno. Sin sesión se invita a entrar, el comprador puede ofertar y solo el vendedor ve su panel y las ofertas.
+- `NewListingPage`: sin sesión pide entrar, valida el formulario y publica sin mandar el vendedor (sale del token).
+- `SellerPanel`: cambiar el precio, borrar y enseñar el error 403 de la API.
 
-GitHub Actions los ejecuta en cada pull request.
+Cubren alrededor del 73 % del código.
+
+GitHub Actions ejecuta los tests (con la cobertura), el lint y la comprobación de formato con Prettier en cada pull request.
 
 ### La versión con json-server
 
