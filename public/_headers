@@ -1,0 +1,16 @@
+# Cabeceras de seguridad que Netlify añade a todas las páginas de la web.
+# Es lo mismo que hace Helmet en la API, pero para una web estática.
+/*
+  # CSP: de dónde puede cargar cosas la página. Si alguien consiguiera colar un <script>,
+  # el navegador no lo ejecutaría porque solo se permite el código servido por esta web.
+  # connect-src: la web solo puede hablar con ella misma y con la API de Render.
+  # frame-ancestors 'none': nadie puede meter la web dentro de un iframe (evita clickjacking).
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api-rastro-lo94.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  # Lo mismo que frame-ancestors, para navegadores antiguos
+  X-Frame-Options: DENY
+  # El navegador no adivina el tipo de un archivo: un .txt nunca se ejecutará como script
+  X-Content-Type-Options: nosniff
+  # A otras webs solo les llega el dominio de la que vienes, no la dirección completa
+  Referrer-Policy: strict-origin-when-cross-origin
+  # La web no necesita cámara, micrófono ni ubicación: se bloquean
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
