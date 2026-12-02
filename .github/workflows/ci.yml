@@ -56,3 +56,19 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+
+  # Check 4: los tests (Vitest + Testing Library, con la API simulada)
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Tests
+        run: npm test
