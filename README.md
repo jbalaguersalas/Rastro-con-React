@@ -26,6 +26,20 @@ npm run dev   # la web en http://localhost:5173
 
 Copia `.env.example` a `.env` antes de arrancar. `VITE_API_URL` es la dirección de la API, con `/api` al final.
 
+### Tests
+
+```bash
+npm test
+```
+
+9 tests con **Vitest** y **Testing Library** que pintan los componentes en un navegador simulado (jsdom), con la API simulada (`src/test/mockApi.ts`):
+
+- `authSlice`: entrar, salir y guardar la sesión en `localStorage`.
+- `LoginPage`: avisos del formulario, error de la API y volver a la página de la que venías.
+- `ListingDetailPage`: qué ve cada uno. Sin sesión se invita a entrar, el comprador puede ofertar y solo el vendedor ve su panel y las ofertas.
+
+GitHub Actions los ejecuta en cada pull request.
+
 ### La versión con json-server
 
 La primera versión funcionaba con json-server y `db.json`. Está en la etiqueta `v1-json-server`:
