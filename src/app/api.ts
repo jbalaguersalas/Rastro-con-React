@@ -15,7 +15,7 @@ import type {
 
 const baseQuery = fetchBaseQuery({
   baseUrl: import.meta.env.VITE_API_URL,
-  // Si hay sesión, cada petición lleva el token en la cabecera Authorization
+  // Con sesión abierta, cada petición lleva el token para que la API sepa quién es
   prepareHeaders: (headers, { getState }) => {
     const token = (getState() as RootState).auth.token;
     if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -23,8 +23,7 @@ const baseQuery = fetchBaseQuery({
   },
 });
 
-// Igual que baseQuery, pero si la API responde 401 con sesión abierta
-// (el token ha caducado), cerramos la sesión para que el usuario vuelva a entrar
+// Si la API responde 401 con sesión abierta, el token ha caducado: cerramos la sesión
 const baseQueryWithLogout: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
   args,
   apiTools,
@@ -43,46 +42,39 @@ export const api = createApi({
   baseQuery: baseQueryWithLogout,
   tagTypes: ["Listing", "Offer"],
   endpoints: (builder) => ({
-    // POST /auth/login. Devuelve el token y quién eres
+    // Devuelve el token y quién eres
     login: builder.mutation<Session, Credentials>({
       query: (body) => ({ url: "/auth/login", method: "POST", body }),
     }),
-    // GET /listings?category=Cars&city=Valencia&maxPrice=500
     getListings: builder.query<ListingSummary[], ListingFilters>({
       query: ({ category, city, maxPrice }) => ({
         url: "/listings",
-        // params: RTK Query monta el ?category=...&city=... (y se salta los que son undefined)
-        // La API ya los devuelve ordenados del más nuevo al más viejo
+        // RTK Query monta ?category=...&city=... y se salta los filtros vacíos
         params: { category, city, maxPrice },
       }),
       providesTags: ["Listing"],
     }),
-    // GET /listings/:id
     getListing: builder.query<Listing, string>({
       query: (id) => `/listings/${id}`,
       providesTags: ["Listing"],
     }),
-    // GET /listings/:id/offers
     getOffers: builder.query<Offer[], string>({
       query: (listingId) => `/listings/${listingId}/offers`,
       providesTags: ["Offer"],
     }),
-    // POST /offers
     createOffer: builder.mutation<Offer, NewOffer>({
       query: (body) => ({ url: "/offers", method: "POST", body }),
       invalidatesTags: ["Offer"],
     }),
-    // POST /listings
     createListing: builder.mutation<Listing, NewListing>({
       query: (body) => ({ url: "/listings", method: "POST", body }),
       invalidatesTags: ["Listing"],
     }),
-    // PATCH /listings/:id  (solo el precio)
+    // Solo se puede cambiar el precio
     updatePrice: builder.mutation<Listing, { id: string; price: number }>({
       query: ({ id, price }) => ({ url: `/listings/${id}`, method: "PATCH", body: { price } }),
       invalidatesTags: ["Listing"],
     }),
-    // DELETE /listings/:id. No usamos lo que devuelve: void
     deleteListing: builder.mutation<void, string>({
       query: (id) => ({ url: `/listings/${id}`, method: "DELETE" }),
       invalidatesTags: ["Listing"],

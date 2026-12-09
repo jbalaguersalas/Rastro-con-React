@@ -40,9 +40,9 @@ export function NewListingPage() {
     try {
       // La API pone el estado, la fecha y las visitas. El vendedor sale del token
       const created = await createListing({ ...data, attributes: {} }).unwrap();
-      navigate(`/listings/${created._id}`); // MongoDB le ha puesto el _id
-    } catch (e) {
-      setApiError(getErrorMessage(e));
+      navigate(`/listings/${created._id}`);
+    } catch (requestError) {
+      setApiError(getErrorMessage(requestError));
     }
   }
 

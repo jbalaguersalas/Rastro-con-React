@@ -15,10 +15,10 @@ export function ListingsPage() {
   const { data: listings, isLoading, isError } = useGetListingsQuery(filters);
 
   function changeFilter(name: keyof Filters, value: string) {
-    const next = new URLSearchParams(searchParams); // una copia: el estado no se cambia
-    if (value) next.set(name, value);
-    else next.delete(name);
-    setSearchParams(next);
+    const newParams = new URLSearchParams(searchParams); // una copia: el estado no se cambia
+    if (value) newParams.set(name, value);
+    else newParams.delete(name); // un filtro vacío desaparece de la URL
+    setSearchParams(newParams);
   }
 
   return (

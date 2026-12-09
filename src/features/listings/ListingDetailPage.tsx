@@ -16,6 +16,8 @@ export function ListingDetailPage() {
   const { user } = useSession();
   const { data: listing, isLoading, isError } = useGetListingQuery(id);
 
+  const backLink = <Link to="/">← Volver a los anuncios</Link>;
+
   if (isLoading) return <Loading />;
   if (isError || !listing) {
     return (
@@ -23,16 +25,22 @@ export function ListingDetailPage() {
         <p className="error" role="alert">
           Ese anuncio no existe.
         </p>
-        <Link to="/">← Volver a los anuncios</Link>
+        {backLink}
       </>
     );
   }
 
   const isSeller = listing.seller.id === user?.id;
+  const facts = [
+    ["Categoría", CATEGORY_LABELS[listing.category]],
+    ["Ciudad", listing.city],
+    ["Vendedor", listing.seller.name],
+    ["Visitas", listing.views],
+  ];
 
   return (
     <>
-      <Link to="/">← Volver a los anuncios</Link>
+      {backLink}
       <div className={styles.layout}>
         <article className={styles.main}>
           <h1>{listing.title}</h1>
@@ -40,22 +48,12 @@ export function ListingDetailPage() {
           <span className={styles.price}>{formatPrice(listing.price)}</span>
           <p>{listing.description}</p>
           <dl className={styles.facts}>
-            <div>
-              <dt>Categoría</dt>
-              <dd>{CATEGORY_LABELS[listing.category]}</dd>
-            </div>
-            <div>
-              <dt>Ciudad</dt>
-              <dd>{listing.city}</dd>
-            </div>
-            <div>
-              <dt>Vendedor</dt>
-              <dd>{listing.seller.name}</dd>
-            </div>
-            <div>
-              <dt>Visitas</dt>
-              <dd>{listing.views}</dd>
-            </div>
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
         </article>
         <aside className={styles.side}>
