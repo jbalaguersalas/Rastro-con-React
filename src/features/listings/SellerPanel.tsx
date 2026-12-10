@@ -14,27 +14,27 @@ type SellerPanelProps = {
 export function SellerPanel({ listing }: SellerPanelProps) {
   const [price, setPrice] = useState(String(listing.price)); // empieza con el precio actual
   const [error, setError] = useState<string | null>(null);
-  const [updatePrice, { isLoading: saving }] = useUpdatePriceMutation();
+  const [updatePrice, { isLoading: isSaving }] = useUpdatePriceMutation();
   const [deleteListing] = useDeleteListingMutation();
   const navigate = useNavigate();
 
-  async function savePrice(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function savePrice(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setError(null);
     try {
       await updatePrice({ id: listing._id, price: Number(price) }).unwrap();
-    } catch (e) {
-      setError(getErrorMessage(e));
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
     }
   }
 
-  async function remove() {
+  async function removeListing() {
     setError(null);
     try {
       await deleteListing(listing._id).unwrap();
       navigate("/"); // el anuncio ya no existe
-    } catch (e) {
-      setError(getErrorMessage(e));
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
     }
   }
 
@@ -49,12 +49,12 @@ export function SellerPanel({ listing }: SellerPanelProps) {
       <label htmlFor="price">Nuevo precio (€)</label>
       <div className={styles.row}>
         <input id="price" type="number" value={price} onChange={(e) => setPrice(e.target.value)} />
-        <button type="submit" disabled={saving}>
+        <button type="submit" disabled={isSaving}>
           Guardar
         </button>
       </div>
       {/* type="button": si no, este botón también enviaría el formulario */}
-      <button type="button" className="danger" onClick={remove}>
+      <button type="button" className="danger" onClick={removeListing}>
         Borrar anuncio
       </button>
     </form>

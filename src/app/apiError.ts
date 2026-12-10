@@ -1,5 +1,4 @@
-// Saca un texto legible de un error de la API (se copia tal cual).
-// La API de Rastro responde { error: "texto" }
+// La API de Rastro responde { error: "texto" }; si no llega respuesta, damos un aviso genérico
 export function getErrorMessage(error: unknown): string {
   if (typeof error === "object" && error !== null && "data" in error) {
     const data = (error as { data?: { error?: string } }).data;

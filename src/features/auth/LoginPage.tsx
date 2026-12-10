@@ -34,8 +34,8 @@ export function LoginPage() {
       const session = await login(data).unwrap();
       logIn(session);
       navigate(from, { replace: true });
-    } catch (e) {
-      setApiError(getErrorMessage(e));
+    } catch (requestError) {
+      setApiError(getErrorMessage(requestError));
     }
   }
 

@@ -12,24 +12,25 @@ export function OfferForm({ listingId }: OfferFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [createOffer, { isLoading }] = useCreateOfferMutation();
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (Number(amount) <= 0) {
+  async function sendOffer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const offerAmount = Number(amount); // el campo da texto: "250" → 250
+    if (offerAmount <= 0) {
       setError("La oferta tiene que ser mayor que cero.");
       return;
     }
     setError(null);
     try {
       // La API pone el estado y la fecha. El comprador sale del token
-      await createOffer({ listingId, amount: Number(amount) }).unwrap();
+      await createOffer({ listingId, amount: offerAmount }).unwrap();
       setAmount("");
-    } catch (e) {
-      setError(getErrorMessage(e));
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={sendOffer}>
       <h2>Hacer una oferta</h2>
       {error && (
         <p className="error" role="alert">

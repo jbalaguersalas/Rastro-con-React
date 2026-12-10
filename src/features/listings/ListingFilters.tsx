@@ -18,7 +18,6 @@ export function ListingFilters({ filters, onChange }: ListingFiltersProps) {
           onChange={(e) => onChange("category", e.target.value)}
         >
           <option value="">Todas</option>
-          {/* Object.entries convierte { Cars: "Coches", ... } en [["Cars", "Coches"], ...] */}
           {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}

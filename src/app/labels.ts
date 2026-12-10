@@ -1,4 +1,4 @@
-// Los textos en español de los valores que llegan en inglés (se copia tal cual)
+// La API habla en inglés; estos son los textos en español que ve el usuario
 
 export const CATEGORY_LABELS: Record<string, string> = {
   Cars: "Coches",
